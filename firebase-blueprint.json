@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "Doctor": {
+      "title": "Doctor",
+      "description": "A medical professional using the platform.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "specialty": { "type": "string", "enum": ["dental", "medical", "other"] },
+        "clinicName": { "type": "string" },
+        "timezone": { "type": "string" },
+        "workingHours": { "type": "object" }
+      },
+      "required": ["name", "email", "specialty"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "A patient registered in the clinic.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "dob": { "type": "string", "format": "date" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled visit for a patient.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "dateTime": { "type": "string", "format": "date-time" },
+        "durationMinutes": { "type": "integer" },
+        "type": { "type": "string", "enum": ["consultation", "follow_up", "procedure", "cleaning", "emergency"] },
+        "status": { "type": "string", "enum": ["scheduled", "confirmed", "completed", "cancelled", "no_show"] },
+        "chiefComplaint": { "type": "string" },
+        "notes": { "type": "string" },
+        "requiredDocuments": { "type": "array", "items": { "type": "string" } },
+        "submittedDocuments": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["patientId", "dateTime", "type", "status"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "A document associated with a patient or appointment.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "appointmentId": { "type": "string" },
+        "type": { "type": "string", "enum": ["ID", "insurance_card", "medical_history", "consent_form", "xray", "lab_results", "referral", "other"] },
+        "status": { "type": "string", "enum": ["pending", "uploaded", "verified", "rejected"] },
+        "fileUrl": { "type": "string" },
+        "uploadedAt": { "type": "string", "format": "date-time" },
+        "dueBefore": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "type", "status"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A message sent to a patient.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "appointmentId": { "type": "string" },
+        "type": { "type": "string", "enum": ["reminder", "missing_docs", "confirmation", "follow_up"] },
+        "channel": { "type": "string", "enum": ["sms", "email", "whatsapp"] },
+        "status": { "type": "string", "enum": ["pending", "sent", "failed"] },
+        "messageContent": { "type": "string" },
+        "scheduledFor": { "type": "string", "format": "date-time" },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "type", "channel", "status"]
+    }
+  },
+  "firestore": {
+    "/doctors/{doctorId}": { "schema": "Doctor", "description": "Doctor profile and settings." },
+    "/patients/{patientId}": { "schema": "Patient", "description": "Patient records." },
+    "/appointments/{appointmentId}": { "schema": "Appointment", "description": "Scheduled appointments." },
+    "/documents/{documentId}": { "schema": "Document", "description": "Patient and appointment documents." },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "Communication log." }
+  }
+}

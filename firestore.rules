@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: doctors
+    // Fields: name, email, specialty, clinicName, timezone, workingHours
+    //
+    // Collection: patients
+    // Fields: fullName, email, phone, dob, notes, createdAt, authorUid
+    //
+    // Collection: appointments
+    // Fields: patientId, dateTime, durationMinutes, type, status, chiefComplaint, notes, requiredDocuments, submittedDocuments, authorUid
+    //
+    // Collection: documents
+    // Fields: patientId, appointmentId, type, status, fileUrl, uploadedAt, dueBefore, authorUid
+    //
+    // Collection: notifications
+    // Fields: patientId, appointmentId, type, channel, status, messageContent, scheduledFor, sentAt, authorUid
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.authorUid;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /doctors/{doctorId} {
+      allow read, write: if isOwner(doctorId);
+    }
+
+    match /patients/{patientId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.authorUid == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if isDocOwner();
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.authorUid == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if isDocOwner();
+    }
+
+    match /documents/{documentId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.authorUid == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if isDocOwner();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.authorUid == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if isDocOwner();
+    }
+  }
+}
